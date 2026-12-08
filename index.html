@@ -1,21 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover"
+    />
     <title>Carte de visite AR</title>
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.2.0/dist/aframe-extras.min.js"></script>
     <script>
       // Layer order (Layers panel) and blend modes: normal, add, screen, multiply.
-      AFRAME.registerComponent('studio-layer', {
-        schema: { order: { default: 0 }, blend: { default: 'normal' } },
+      AFRAME.registerComponent("studio-layer", {
+        schema: { order: { default: 0 }, blend: { default: "normal" } },
         init: function () {
           this.apply = this.apply.bind(this);
-          this.el.addEventListener('object3dset', this.apply);
-          this.el.addEventListener('model-loaded', this.apply);
-          this.el.addEventListener('materialtextureloaded', this.apply);
+          this.el.addEventListener("object3dset", this.apply);
+          this.el.addEventListener("model-loaded", this.apply);
+          this.el.addEventListener("materialtextureloaded", this.apply);
           setTimeout(this.apply, 0);
         },
         apply: function () {
@@ -23,19 +26,23 @@
           this.el.object3D.traverse((o) => {
             o.renderOrder = d.order;
             if (!o.material) return;
-            (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
-              m.transparent = true;
-              m.depthWrite = d.blend === 'normal' ? m.depthWrite : false;
-              if (d.blend === 'add') m.blending = THREE.AdditiveBlending;
-              else if (d.blend === 'multiply') { m.blending = THREE.MultiplyBlending; m.premultipliedAlpha = true; }
-              else if (d.blend === 'screen') {
-                m.blending = THREE.CustomBlending;
-                m.blendEquation = THREE.AddEquation;
-                m.blendSrc = THREE.OneMinusDstColorFactor;
-                m.blendDst = THREE.OneFactor;
-              }
-              m.needsUpdate = true;
-            });
+            (Array.isArray(o.material) ? o.material : [o.material]).forEach(
+              (m) => {
+                m.transparent = true;
+                m.depthWrite = d.blend === "normal" ? m.depthWrite : false;
+                if (d.blend === "add") m.blending = THREE.AdditiveBlending;
+                else if (d.blend === "multiply") {
+                  m.blending = THREE.MultiplyBlending;
+                  m.premultipliedAlpha = true;
+                } else if (d.blend === "screen") {
+                  m.blending = THREE.CustomBlending;
+                  m.blendEquation = THREE.AddEquation;
+                  m.blendSrc = THREE.OneMinusDstColorFactor;
+                  m.blendDst = THREE.OneFactor;
+                }
+                m.needsUpdate = true;
+              },
+            );
           });
         },
       });
@@ -43,23 +50,48 @@
 
     <style>
       /* Fond noir sur html uniquement : un fond sur body recouvrirait la vidéo caméra de MindAR (z-index négatif). */
-      html { background: #000; }
-      html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
-      body { background: transparent; }
-      .a-enter-vr, .a-enter-ar { display: none !important; }
+      html {
+        background: #000;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        background: transparent;
+      }
+      .a-enter-vr,
+      .a-enter-ar {
+        display: none !important;
+      }
     </style>
     <link rel="stylesheet" href="player.css" />
   </head>
   <body>
-    <div id="tap"><div class="go">▶</div><strong>Touchez pour démarrer</strong><span>Puis visez l'image avec la caméra.</span></div>
+    <div id="tap">
+      <div class="go">▶</div>
+      <strong>Touchez pour démarrer</strong
+      ><span>Puis visez l'image avec la caméra.</span>
+    </div>
     <div id="status"></div>
     <div id="rec-timer"><i></i><span id="rec-timer-text">0:00</span></div>
     <div id="rec-ui">
       <span id="rec-hint">Touchez pour filmer</span>
-      <button id="rec-btn" aria-label="Enregistrer une vidéo"><svg viewBox="0 0 76 76"><circle class="ring" cx="38" cy="38" r="35"/><circle class="prog" cx="38" cy="38" r="35"/></svg><span class="dot"></span></button>
+      <button id="rec-btn" aria-label="Enregistrer une vidéo">
+        <svg viewBox="0 0 76 76">
+          <circle class="ring" cx="38" cy="38" r="35" />
+          <circle class="prog" cx="38" cy="38" r="35" /></svg
+        ><span class="dot"></span>
+      </button>
     </div>
     <div id="review" role="dialog" aria-label="Votre vidéo">
-      <div class="head"><button class="close" id="rv-close" aria-label="Fermer">×</button><h2>Votre vidéo</h2><span></span></div>
+      <div class="head">
+        <button class="close" id="rv-close" aria-label="Fermer">×</button>
+        <h2>Votre vidéo</h2>
+        <span></span>
+      </div>
       <video id="rv-video" playsinline controls loop></video>
       <p class="meta" id="rv-meta"></p>
       <div class="actions">
@@ -69,74 +101,166 @@
       </div>
     </div>
     <div id="toast"></div>
-    <a-scene mindar-image="imageTargetSrc: target/targets.mind; autoStart: false; uiScanning: yes" color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true; preserveDrawingBuffer: true" vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .clickable">
+    <a-scene
+      mindar-image="imageTargetSrc: target/targets.mind; autoStart: false; uiScanning: yes"
+      color-space="sRGB"
+      renderer="colorManagement: true; physicallyCorrectLights: true; preserveDrawingBuffer: true"
+      vr-mode-ui="enabled: false"
+      xr-mode-ui="enabled: false"
+      device-orientation-permission-ui="enabled: false"
+      cursor="rayOrigin: mouse; fuse: false"
+      raycaster="objects: .clickable"
+    >
       <a-assets>
-        <img id="item11-src" src="media/Layer 1.png" crossorigin="anonymous" />
-        <img id="item12-src" src="media/Layer 2.png" crossorigin="anonymous" />
         <img id="item13-src" src="media/Layer 1.png" crossorigin="anonymous" />
         <img id="item14-src" src="media/Layer 2.png" crossorigin="anonymous" />
-        <img id="item10-src" src="media/badge-web.svg" crossorigin="anonymous" />
+        <img
+          id="item10-src"
+          src="media/badge-web.svg"
+          crossorigin="anonymous"
+        />
       </a-assets>
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
       <a-light type="ambient" intensity="0.8"></a-light>
       <a-light type="directional" intensity="0.8" position="1 1 1"></a-light>
       <a-entity id="anchor" mindar-image-target="targetIndex: 0">
-        <a-entity id="item11" position="0.000 0.000 0.010" studio-layer="order: 0; blend: screen">
-          <a-image rotation="0.0 0.0 0.0" src="#item11-src" width="1.08" height="0.77" scale="1 1 1" opacity="1"></a-image>
+        <a-entity
+          id="item13"
+          position="0.000 -0.050 0.080"
+          studio-layer="order: 0; blend: normal"
+          animation__pulse="property: scale; from: 1 1 1; to: 1.07 1.07 1.07; dir: alternate; loop: true; dur: 1333; easing: easeInOutSine"
+        >
+          <a-image
+            rotation="0.0 0.0 0.0"
+            src="#item13-src"
+            width="1.08"
+            height="0.77"
+            scale="1 1 1"
+            opacity="0.57"
+          ></a-image>
         </a-entity>
-        <a-entity id="item12" position="0.000 0.000 0.040" studio-layer="order: 1; blend: normal">
-          <a-image rotation="0.0 0.0 0.0" src="#item12-src" width="1.04" height="0.6" scale="1 1 1" opacity="0.85"></a-image>
+        <a-entity
+          id="item14"
+          position="-0.050 0.050 0.100"
+          studio-layer="order: 1; blend: add"
+        >
+          <a-image
+            rotation="0.0 0.0 -180.0"
+            src="#item14-src"
+            width="1.04"
+            height="0.6"
+            scale="1 1 1"
+            opacity="0.74"
+          ></a-image>
         </a-entity>
-        <a-entity id="item13" position="0.050 0.050 0.080" studio-layer="order: 2; blend: normal" animation__spin="property: rotation; from: 0 0 0; to: 0 0 360; loop: true; dur: 1666; easing: linear">
-          <a-image rotation="0.0 0.0 0.0" src="#item13-src" width="1.08" height="0.77" scale="1 1 1" opacity="0.57"></a-image>
-        </a-entity>
-        <a-entity id="item14" position="-0.050 0.050 0.100" studio-layer="order: 3; blend: add">
-          <a-image rotation="0.0 0.0 -192.0" src="#item14-src" width="1.04" height="0.6" scale="1 1 1" opacity="0.85"></a-image>
-        </a-entity>
-        <a-entity id="item10" position="0.250 0.050 0.170" studio-layer="order: 4; blend: normal" class="clickable" data-action="open:https://exemple.fr">
-          <a-image rotation="0.0 0.0 0.0" src="#item10-src" width="0.16" height="0.16" scale="1 1 1" opacity="1"></a-image>
+        <a-entity
+          id="item10"
+          position="0.400 0.200 0.170"
+          studio-layer="order: 2; blend: normal"
+          class="clickable"
+          data-action="open:https://dribbble.com/shots/27041665-Nicole-Couronne-Business-Card-Design"
+        >
+          <a-image
+            rotation="0.0 0.0 0.0"
+            src="#item10-src"
+            width="0.16"
+            height="0.16"
+            scale="1 1 1"
+            opacity="1"
+          ></a-image>
         </a-entity>
       </a-entity>
     </a-scene>
-    <script>window.STUDIO_PLAYER = {"author":"SYLVAINRE","description":"Scannez l'image avec votre téléphone pour la voir prendre vie.","kind":"marker","kindHint":"Visez l'image avec le téléphone","landing":true,"marker":"target/target-front.jpg","maxRecord":30,"record":true,"recordAudio":true,"title":"Carte de visite AR"};</script>
+    <script>
+      window.STUDIO_PLAYER = {
+        author: "c'est moi",
+        description:
+          "Scannez l'image avec votre téléphone pour la voir prendre vie bon dieu",
+        kind: "marker-compile",
+        kindHint: "Visez l'image avec le téléphone",
+        landing: true,
+        marker: "target/target-front.jpg",
+        maxRecord: 30,
+        record: true,
+        recordAudio: true,
+        title: "Carte de visite AR",
+      };
+    </script>
     <script src="player.js"></script>
     <script>
-      const anchor = document.getElementById('anchor');
-      const playVideos = (on) => document.querySelectorAll('a-video.autoplay').forEach(v => {
-        const el = document.querySelector(v.getAttribute('src'));
-        if (el) on ? el.play().catch(() => {}) : el.pause();
-      });
-      anchor.addEventListener('targetFound', () => {
+      const anchor = document.getElementById("anchor");
+      const playVideos = (on) =>
+        document.querySelectorAll("a-video.autoplay").forEach((v) => {
+          const el = document.querySelector(v.getAttribute("src"));
+          if (el) on ? el.play().catch(() => {}) : el.pause();
+        });
+      anchor.addEventListener("targetFound", () => {
         playVideos(true);
-        anchor.querySelectorAll('[animation__appear]').forEach(el => el.emit('targetFound', null, false));
+        anchor
+          .querySelectorAll("[animation__appear]")
+          .forEach((el) => el.emit("targetFound", null, false));
       });
-      anchor.addEventListener('targetLost', () => playVideos(false));
-      document.querySelectorAll('.clickable').forEach(btn => btn.addEventListener('click', () => {
-        const a = btn.dataset.action || '';
-        if (a.startsWith('open:')) window.open(a.slice(5), '_blank');
-        else if (a.startsWith('toggle:')) {
-          const el = document.getElementById(a.slice(7));
-          if (el) {
-            const vis = !el.object3D.visible;
-            el.setAttribute('visible', vis);
-            const av = el.querySelector('a-video');
-            const v = av && document.querySelector(av.getAttribute('src'));
-            if (v && v.play) vis ? v.play().catch(() => {}) : v.pause();
+      anchor.addEventListener("targetLost", () => playVideos(false));
+      document.querySelectorAll(".clickable").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const a = btn.dataset.action || "";
+          if (a.startsWith("open:")) window.open(a.slice(5), "_blank");
+          else if (a.startsWith("toggle:")) {
+            const el = document.getElementById(a.slice(7));
+            if (el) {
+              const vis = !el.object3D.visible;
+              el.setAttribute("visible", vis);
+              const av = el.querySelector("a-video");
+              const v = av && document.querySelector(av.getAttribute("src"));
+              if (v && v.play) vis ? v.play().catch(() => {}) : v.pause();
+            }
+          } else if (a.startsWith("video:")) {
+            const el = document.getElementById(a.slice(6));
+            const av = el && el.querySelector("a-video");
+            const v = av && document.querySelector(av.getAttribute("src"));
+            if (el) el.setAttribute("visible", true);
+            if (v) v.paused ? v.play().catch(() => {}) : v.pause();
+          } else if (a.startsWith("anim:")) {
+            const el = document.getElementById(a.slice(5));
+            const lp = el && el.querySelector("[lottie-plane]");
+            const player = lp && lp.components["lottie-plane"].player;
+            if (el) el.setAttribute("visible", true);
+            if (player) {
+              player.stop();
+              player.play();
+            }
           }
-        } else if (a.startsWith('video:')) {
-          const el = document.getElementById(a.slice(6));
-          const av = el && el.querySelector('a-video');
-          const v = av && document.querySelector(av.getAttribute('src'));
-          if (el) el.setAttribute('visible', true);
-          if (v) v.paused ? v.play().catch(() => {}) : v.pause();
-        } else if (a.startsWith('anim:')) {
-          const el = document.getElementById(a.slice(5));
-          const lp = el && el.querySelector('[lottie-plane]');
-          const player = lp && lp.components['lottie-plane'].player;
-          if (el) el.setAttribute('visible', true);
-          if (player) { player.stop(); player.play(); }
+        }),
+      );
+      // No precompiled target: build it in the browser from the marker image.
+      window.addEventListener("DOMContentLoaded", async () => {
+        const status = document.getElementById("status");
+        try {
+          status.textContent = "Préparation de l'image repère…";
+          const img = new Image();
+          img.src = "target/target-front.jpg";
+          await img.decode();
+          const compiler = new window.MINDAR.IMAGE.Compiler();
+          await compiler.compileImageTargets(
+            [img],
+            (p) => (status.textContent = "Préparation… " + Math.round(p) + "%"),
+          );
+          const buf = await compiler.exportData();
+          const url = URL.createObjectURL(new Blob([buf]));
+          const scene = document.querySelector("a-scene");
+          // mindar-image ne lit imageTargetSrc qu'à son init : il faut aussi le donner au système, sinon il charge target/targets.mind.
+          scene.setAttribute(
+            "mindar-image",
+            "imageTargetSrc: " + url + "; autoStart: false; uiScanning: yes",
+          );
+          const sys = scene.systems && scene.systems["mindar-image-system"];
+          if (sys) sys.imageTargetSrc = url;
+          status.textContent = "";
+          window.__studioArReady && window.__studioArReady();
+        } catch (e) {
+          status.textContent = "Image repère : " + e;
         }
-      }));
+      });
     </script>
   </body>
 </html>

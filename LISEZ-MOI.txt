@@ -7,3 +7,6 @@ Mettre en ligne : déposez tout ce dossier sur un hébergement HTTPS (Netlify, V
 La caméra du téléphone ne fonctionne qu'en HTTPS.
 
 Type d'expérience : Image repère
+
+L'image repère est préparée dans le navigateur au premier chargement.
+Pour un démarrage plus rapide, créez un fichier targets.mind avec l'outil de compilation de MindAR et placez-le dans le dossier target/.
