@@ -1,0 +1,9 @@
+Carte de visite AR
+==================
+
+Site de réalité augmentée exporté par Studio AR.
+
+Mettre en ligne : déposez tout ce dossier sur un hébergement HTTPS (Netlify, Vercel, GitHub Pages…).
+La caméra du téléphone ne fonctionne qu'en HTTPS.
+
+Type d'expérience : Image repère

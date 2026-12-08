@@ -1,0 +1,58 @@
+/* Studio AR web player: welcome page, start screen, recording and review. */
+:root { --rec: #ff3b30; --ink: #1a1a1a; --muted: #6b7280; --paper: #f3f4f6; }
+#status { position: fixed; left: 0; right: 0; bottom: 130px; text-align: center; color: #fff; z-index: 10; text-shadow: 0 1px 3px #000; font-size: 14px; }
+
+/* ---------- welcome page (computers) */
+#landing { position: fixed; inset: 0; z-index: 60; background: var(--paper); color: var(--ink); overflow: auto; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+#landing .wrap { max-width: 880px; margin: 0 auto; padding: 32px 24px 96px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+#landing header { grid-column: 1 / -1; }
+#landing h1 { font-size: 26px; font-weight: 600; margin: 0 0 6px; }
+#landing .by { color: var(--muted); font-size: 14px; margin: 0; }
+#landing .desc { color: var(--muted); font-size: 15px; margin: 12px 0 0; max-width: 560px; }
+#landing .step { display: flex; flex-direction: column; gap: 12px; }
+#landing .step h2 { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 500; margin: 0; }
+#landing .num { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex: none; }
+#landing .step p { color: var(--muted); font-size: 14px; margin: 0; }
+#landing .qr { width: 168px; height: 168px; background: #fff; border-radius: 12px; padding: 12px; box-sizing: content-box; }
+#landing .qr svg, #landing .qr img { width: 100%; height: 100%; display: block; }
+#landing .marker { width: 100%; max-width: 380px; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.15); }
+#landing .try { grid-column: 1 / -1; justify-self: start; border: 1px solid #d1d5db; background: #fff; color: var(--ink); padding: 10px 16px; border-radius: 10px; font-size: 14px; cursor: pointer; }
+#landing footer { position: fixed; left: 0; right: 0; bottom: 0; text-align: center; padding: 14px; color: var(--muted); font-size: 13px; background: var(--paper); border-top: 1px solid #e5e7eb; }
+@media (max-width: 720px) { #landing .wrap { grid-template-columns: 1fr; } }
+
+/* ---------- start screen */
+#tap { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; background: rgba(10,10,20,.78); color: #fff; text-align: center; padding: 24px; font-family: system-ui, sans-serif; }
+#tap .go { width: 84px; height: 84px; border-radius: 50%; background: #fff; color: #111; font-size: 30px; display: flex; align-items: center; justify-content: center; }
+#tap strong { font-size: 20px; }
+#tap span { font-size: 14px; opacity: .8; max-width: 300px; }
+
+/* ---------- recording */
+#rec-ui { position: fixed; left: 0; right: 0; bottom: calc(28px + env(safe-area-inset-bottom)); z-index: 40; display: none; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; font-family: system-ui, sans-serif; }
+body.ar-on #rec-ui { display: flex; }
+#rec-hint { color: #fff; font-size: 12px; background: rgba(0,0,0,.45); padding: 4px 10px; border-radius: 12px; }
+body.recording #rec-hint { visibility: hidden; }
+#rec-btn { pointer-events: auto; width: 76px; height: 76px; border-radius: 50%; border: 0; padding: 0; background: rgba(0,0,0,.25); position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#rec-btn svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+#rec-btn .ring { fill: none; stroke: #fff; stroke-width: 5; }
+#rec-btn .prog { fill: none; stroke: var(--rec); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 220; stroke-dashoffset: 220; }
+#rec-btn .dot { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: var(--rec); transition: all .18s ease; }
+body.recording #rec-btn .dot { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 6px; }
+#rec-timer { position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 40; display: none; align-items: center; gap: 8px; color: #fff; background: rgba(0,0,0,.6); padding: 6px 14px; border-radius: 16px; font: 500 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+body.recording #rec-timer { display: flex; }
+#rec-timer i { width: 9px; height: 9px; border-radius: 50%; background: var(--rec); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- review sheet */
+#review { position: fixed; inset: 0; z-index: 70; background: #0c0c10; color: #fff; display: none; flex-direction: column; font-family: system-ui, sans-serif; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+#review.open { display: flex; }
+#review .head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 12px 12px 8px; }
+#review .head h2 { margin: 0; text-align: center; font-size: 16px; font-weight: 600; }
+#review .close { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; cursor: pointer; }
+#review video { flex: 1; min-height: 0; width: calc(100% - 32px); margin: 0 16px; border-radius: 12px; background: #000; object-fit: contain; }
+#review .meta { text-align: center; color: #9ca3af; font-size: 12px; margin: 10px 0 0; }
+#review .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 16px 18px; }
+#review .actions button, #review .actions a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border: 0; border-radius: 12px; background: rgba(255,255,255,.12); color: #fff; font: 500 13px system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+#review .actions .primary { background: var(--rec); }
+#review .actions b { font-size: 18px; line-height: 1; }
+
+#toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); z-index: 80; background: rgba(0,0,0,.8); color: #fff; padding: 8px 14px; border-radius: 12px; font: 13px system-ui, sans-serif; max-width: 86vw; text-align: center; display: none; }
